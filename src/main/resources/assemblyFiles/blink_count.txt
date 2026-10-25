@@ -1,0 +1,85 @@
+mov_lower 3 to r0
+mov_upper 0x0000 to r0
+# Simple blinking LED example using subroutines.
+# To preserve sanity, static registers are given names instead of numbers.
+
+$DEFINE r14 LINK_REGISTER
+$DEFINE r13 STACK_POINTER
+
+@start
+    # Init stack pointer
+    mov_lower 0x7000 to $STACK_POINTER
+    mov_upper 0x0000 to $STACK_POINTER
+
+    # Configure GPIO shared value
+    mov_lower 0x0000 to r4
+    mov_upper 0x3F20 to r4
+
+    # Configure GPIO pin as output
+    mov_lower 0x0000 to r6
+    mov_upper 0x0020 to r6
+
+    add r4 0x00000008 r2
+    ldr r2 r3 0 post down
+    orr r3 0x00000008 r3
+    str r2 r3 0 post down
+
+    add r4 0x1C r3
+    add r4 0x28 r5
+
+@countset
+    add r0 0x00 r1
+
+@init
+    str r3 r6 0 post down
+
+    mov_lower 0x0000 to r9
+    mov_upper 0x000F to r9
+
+    str $STACK_POINTER r9 0x04 post
+
+    branch L @wait al
+
+    str r5 r6 0 post down
+
+    # Counts down the remaining iterations of the loop.
+    str $STACK_POINTER r1 0x04 post
+    branch L @countdown al
+    ldr $STACK_POINTER r1 0x04 pre down
+
+    subs r1 0x00 r1
+    branch U @long eq
+
+    mov_lower 0x0000 to r9
+    mov_upper 0x0006 to r9
+
+    str $STACK_POINTER r9 0x04 post
+
+    branch L @wait al
+
+    branch U @init al
+
+@long
+    mov_lower 0x0000 to r9
+    mov_upper 0x01FF to r9
+
+    str $STACK_POINTER r9 0x04 post
+
+    branch L @wait al
+    branch U @countset al
+
+@countdown
+    ldr $STACK_POINTER r10 0x04 pre down
+    subs r10 0x01 r10
+    str $STACK_POINTER r10 0x04 post
+
+    exchange $LINK_REGISTER
+
+@wait
+    ldr $STACK_POINTER r10 0x04 pre down
+
+@dec
+    subs r10 0x01 r10
+    branch U @dec ne
+
+    exchange $LINK_REGISTER

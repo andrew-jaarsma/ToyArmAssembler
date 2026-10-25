@@ -1,2 +1,1 @@
-# ToyArmAssembler
-A very basic double-pass arm assembler. Supports labels and macros.
+A very basic double-pass ARM assembler built for a class project. Supports labels, macros, and comments.
